@@ -13,6 +13,7 @@ Add a line under **Unreleased** in the same pull request as your change. Group l
 ### Changed
 
 - New app icon: a lowercase "n" inside a time ring.
+- Releases are signed with a Developer ID and notarized by Apple, so the app opens without the "Open Anyway" step.
 
 ## [0.1.0] - 2026-12-18
 

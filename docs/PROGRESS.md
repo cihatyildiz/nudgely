@@ -82,6 +82,12 @@ MVP (spec F0–F10) is implemented and the Debug app builds.
 - 24 app tests pass, also with `TEST_RUNNER_TZ` set to Pacific/Kiritimati (UTC+14) and America/Adak (UTC−10).
 - Still on the real clock: SwiftUI views that show live countdowns (`TimelineView`, the alert's `shownAt`) and `EventKitCalendarService`/`EventMapper`, which only run against real calendars.
 
+### Developer ID signing and notarization (18 Dec, issue #4)
+
+- `scripts/release.sh` signs with Developer ID when `DEVELOPMENT_TEAM` is set, checks the signature (team, hardened runtime, timestamp, no `get-task-allow`), and notarizes, staples and checks `spctl` when the `NOTARY_*` variables are set. `REQUIRE_NOTARIZATION=1` makes a missing piece fail instead of falling back to ad-hoc.
+- The Release workflow runs in a `release` environment limited to `v*` tags, loads the certificate into a temporary keychain and deletes it afterwards. Release notes and `docs/USER_GUIDE.md` drop the "Open Anyway" steps (kept for 0.1.0); `docs/RELEASE.md` explains the setup.
+- Tested: the unsigned path still builds an arm64 zip; both guard checks fail with clear messages. Not tested yet: an actual signed and notarized build, which needs the owner's certificate and API key.
+
 ## In progress
 
 Nothing in code. Creating, deleting, and completing items in the real Calendar and Reminders apps is still a manual pass.
@@ -92,7 +98,7 @@ Use the relaunched app against this Mac’s calendars. Confirm grant access, Qui
 
 ## Known issues
 
-- Debug and Release are ad-hoc signed (`CODE_SIGN_IDENTITY = -`). There is no Developer ID signature and no notarization.
+- Debug builds and local Release builds are ad-hoc signed (`CODE_SIGN_IDENTITY = -`). Published releases are signed and notarized by the Release workflow once the signing secrets are set (issue #4); 0.1.0 is not.
 - `xcodebuild` prints a CoreDevice plug-in fault and “CoreSimulator is out of date” on this machine. The macOS target still builds.
 - Default Quick add shortcut is Option-Space. The App Sandbox on this macOS can ignore Option unless Command or Control is also held. The footer button still opens the panel. Change the shortcut in Settings if the global key does nothing.
 - In a menu bar popover, SwiftUI does not publish a button’s accessibility title. Controls set `accessibilityIdentifier` to the same words as the label. VoiceOver was not run.
