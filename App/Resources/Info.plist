@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Nudgely reads your calendars to show what’s next, remind you before meetings, and find time to focus.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Nudgely reads your calendars to show what’s next, remind you before meetings, and find time to focus.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Nudgely reads the reminder lists you choose so they can sit next to your events, and adds a reminder when you ask.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Nudgely reads the reminder lists you choose so they can sit next to your events, and adds a reminder when you ask.</string>
+</dict>
+</plist>

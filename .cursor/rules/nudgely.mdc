@@ -1,0 +1,23 @@
+---
+description: Rules for working on Nudgely, a native macOS menu bar calendar. The main guide is CLAUDE.md.
+alwaysApply: true
+---
+
+# Working on Nudgely
+
+**Read `@CLAUDE.md` first.** It's the main project guide: stack, architecture, commands and the correctness rules. Then read `docs/PRODUCT_SPEC.md` for the feature you're touching. If anything here disagrees with CLAUDE.md, CLAUDE.md wins. Update CLAUDE.md rather than adding new rules here.
+
+## How to work (agent workflow)
+1. **Plan first:** list the files you'll create or change and how you'll check them. Then do it.
+2. **Stay in scope:** do only what was asked. New behaviour gets an `F<n>` section in the spec first. Don't build items from "Out of scope".
+3. **Verify after every meaningful change** with `./scripts/test.sh`. If the build fails, read the *first* error, fix it, and rerun. Don't guess past compiler errors.
+4. **Don't invent APIs.** If you're not sure an Apple API exists or has a particular signature, say so and use the simplest well-known alternative. Mark uncertain spots with `// VERIFY:`.
+5. **Tests go with Core logic.** Use table-driven tests with fixed dates, time zones (e.g. `Europe/Istanbul`, `America/New_York`) and locales.
+6. **When you finish,** update `docs/PROGRESS.md` (done, left, known issues, manual test steps) and suggest a commit message. Don't commit or push unless asked.
+7. Never remove or weaken tests to make them pass, and never present `TODO` stubs as finished work.
+
+## Style
+- Follow the Swift API Design Guidelines. Prefer `struct`s and `enum`s, use `let` by default, and no force unwraps outside tests.
+- Format with `Date.FormatStyle` / `ClockFormat`, never hardcoded date strings.
+- Give every control an accessibility label (`.axName(...)`).
+- Keep the design original: don't copy Dot or any other app's look or text.

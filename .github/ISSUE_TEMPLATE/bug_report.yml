@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in Nudgely doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please don't include private calendar details (titles, people, links). Made-up examples are fine.
+        Security problem? Don't file it here; see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create an event tomorrow at 9:30 with a Zoom link
+        2. Open the popover
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nudgely version
+      description: Settings → About, or the commit if you built it yourself.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.2
+    validations:
+      required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: Calendar account
+      description: Where do the affected events come from?
+      multiple: true
+      options:
+        - iCloud
+        - Google
+        - Microsoft Exchange / Outlook
+        - On My Mac
+        - Other / not sure
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else?
+      description: Screenshots, 12/24-hour setting, time zone, recurring or all-day events, multiple calendars… anything that might matter.

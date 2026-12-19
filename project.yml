@@ -1,0 +1,92 @@
+name: Nudgely
+options:
+  bundleIdPrefix: com.cihatyildiz
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  SWIFT_VERSION: "5.0"
+  MACOSX_DEPLOYMENT_TARGET: "14.0"
+  SWIFT_STRICT_CONCURRENCY: minimal
+
+packages:
+  NudgelyCore:
+    path: Packages/NudgelyCore
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    majorVersion: "2.0.0"
+
+targets:
+  Nudgely:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - Resources/Info.plist
+          - Resources/Nudgely.entitlements
+          - "**/.gitkeep"
+    dependencies:
+      - package: NudgelyCore
+      - package: KeyboardShortcuts
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cihatyildiz.nudgely
+        PRODUCT_NAME: Nudgely
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: App/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Resources/Nudgely.entitlements
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: YES
+          CODE_SIGNING_ALLOWED: YES
+        Release:
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: YES
+          CODE_SIGNING_ALLOWED: YES
+          # Releases are for Apple silicon Macs only (M1 or later). Debug builds keep the
+          # default architectures so contributors on Intel Macs can still build and test.
+          ARCHS: arm64
+
+  NudgelyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/NudgelyTests
+    dependencies:
+      - target: Nudgely
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cihatyildiz.nudgely.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+
+schemes:
+  Nudgely:
+    build:
+      targets:
+        Nudgely: all
+        NudgelyTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - NudgelyTests
+      commandLineArguments:
+        "--mock": true
+    archive:
+      config: Release
