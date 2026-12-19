@@ -1,0 +1,11 @@
+# Keeps GitHub Actions (pinned to commit SHAs in .github/workflows) up to date.
+# KeyboardShortcuts is declared in project.yml (XcodeGen), which Dependabot can't read;
+# it follows "majorVersion: 2.0.0", so minor and patch updates arrive on their own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
