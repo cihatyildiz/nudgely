@@ -8,8 +8,22 @@ You need macOS 14 (Sonoma) or later.
 
 ## 1. Install it
 
-1. Download the latest `Nudgely-<version>-apple-silicon.zip` from the [Releases page](https://github.com/cihatyildiz/nudgely/releases/latest) and unzip it. Nudgely needs a Mac with **Apple silicon** (M1 or later) and macOS 14 or later; it doesn't run on Intel Macs.
-2. Drag **Nudgely** into your **Applications** folder.
+Nudgely needs a Mac with **Apple silicon** (M1 or later) and macOS 14 or later; it doesn't run on Intel Macs.
+
+**With Homebrew:**
+
+```bash
+brew tap cihatyildiz/tap
+brew trust cihatyildiz/tap      # Homebrew 7 and later
+brew install --cask nudgely
+```
+
+`brew upgrade --cask nudgely` installs new versions, and `brew uninstall --cask nudgely` removes it (add `--zap` to remove its settings too). Then skip to step 3.
+
+**Or download it:**
+
+1. Download the latest `Nudgely-<version>-apple-silicon.dmg` from the [Releases page](https://github.com/cihatyildiz/nudgely/releases/latest) and open it.
+2. Drag **Nudgely** onto the **Applications** folder in the window that opens, then eject the disk image.
 3. Open it. Nudgely is signed and notarized by Apple, so macOS only asks once whether you want to open an app downloaded from the internet. Click **Open**.
 
 **Version 0.1.0 only** wasn't notarized, so macOS stops it the first time with a warning that it can't check the app. To get past that once:

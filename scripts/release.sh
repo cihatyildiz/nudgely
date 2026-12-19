@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Builds a Release Nudgely.app for Apple silicon and zips it to
-# build/Nudgely-<version>-apple-silicon.zip, plus a .sha256 file.
+# Builds a Release Nudgely.app for Apple silicon and packages it as
+#   build/Nudgely-<version>-apple-silicon.dmg   (drag-to-Applications disk image)
+#   build/Nudgely-<version>-apple-silicon.zip
+# each with a .sha256 file.
 #
 #   ./scripts/release.sh                  # build number 1
 #   BUILD_NUMBER=42 ./scripts/release.sh  # CI passes its run number here
@@ -20,6 +22,7 @@ version="$(./scripts/version.sh)"
 build_number="${BUILD_NUMBER:-1}"
 derived="build/DerivedData"
 zip="build/Nudgely-$version-apple-silicon.zip"
+dmg="build/Nudgely-$version-apple-silicon.dmg"
 
 team="${DEVELOPMENT_TEAM:-}"
 notarize=0
@@ -36,6 +39,25 @@ if [[ "$notarize" == "1" && -z "$team" ]]; then
   echo "Notarizing needs a Developer ID signature: set DEVELOPMENT_TEAM too" >&2
   exit 1
 fi
+
+# Submits a file to Apple's notary service and waits. Prints Apple's log and fails if rejected.
+notarize_file() {
+  local file="$1" result status submission
+  result="$(xcrun notarytool submit "$file" \
+    --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" \
+    --wait --timeout 30m --output-format json)"
+  status="$(/usr/bin/plutil -extract status raw -o - - <<<"$result" 2>/dev/null || true)"
+  submission="$(/usr/bin/plutil -extract id raw -o - - <<<"$result" 2>/dev/null || true)"
+  echo "    $(basename "$file"): submission $submission, $status"
+  if [[ "$status" != "Accepted" ]]; then
+    echo "Notarization was not accepted. Apple's log:" >&2
+    if [[ -n "$submission" ]]; then
+      xcrun notarytool log "$submission" \
+        --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" >&2 || true
+    fi
+    exit 1
+  fi
+}
 
 signing=()
 if [[ -n "$team" ]]; then
@@ -104,25 +126,12 @@ if [[ -n "$team" ]]; then
 fi
 
 if [[ "$notarize" == "1" ]]; then
-  echo "==> Notarizing (this usually takes a few minutes)"
+  echo "==> Notarizing the app (this usually takes a few minutes)"
   upload="build/notarize-upload.zip"
   rm -f "$upload"
   ditto -c -k --keepParent "$app" "$upload"
-  result="$(xcrun notarytool submit "$upload" \
-    --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" \
-    --wait --timeout 30m --output-format json)"
+  notarize_file "$upload"
   rm -f "$upload"
-  status="$(/usr/bin/plutil -extract status raw -o - - <<<"$result" 2>/dev/null || true)"
-  submission="$(/usr/bin/plutil -extract id raw -o - - <<<"$result" 2>/dev/null || true)"
-  echo "    Submission $submission: $status"
-  if [[ "$status" != "Accepted" ]]; then
-    echo "Notarization was not accepted. Apple's log:" >&2
-    if [[ -n "$submission" ]]; then
-      xcrun notarytool log "$submission" \
-        --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" >&2 || true
-    fi
-    exit 1
-  fi
 
   echo "==> Stapling the notarization ticket"
   xcrun stapler staple "$app"
@@ -135,9 +144,43 @@ if [[ "$notarize" == "1" ]]; then
   fi
 fi
 
-rm -f "$zip" "$zip.sha256"
+rm -f "$zip" "$zip.sha256" "$dmg" "$dmg.sha256"
 ditto -c -k --keepParent "$app" "$zip"
-(cd build && shasum -a 256 "$(basename "$zip")" > "$(basename "$zip").sha256")
+
+echo "==> Making the disk image"
+staging="build/dmg-staging"
+rm -rf "$staging"
+mkdir -p "$staging"
+ditto "$app" "$staging/Nudgely.app"
+ln -s /Applications "$staging/Applications"
+hdiutil create -quiet -volname "Nudgely" -srcfolder "$staging" -fs HFS+ -format UDZO -ov "$dmg"
+rm -rf "$staging"
+if [[ -n "$team" ]]; then
+  # The same Developer ID certificate the app was signed with (by its SHA-1, so it's unambiguous).
+  identity="$(security find-identity -v -p codesigning | awk -v t="($team)" '/Developer ID Application/ && index($0, t) { print $2; exit }')"
+  if [[ -z "$identity" ]]; then
+    echo "No Developer ID Application identity for team $team in the keychain" >&2
+    exit 1
+  fi
+  codesign --sign "$identity" --timestamp "$dmg"
+  codesign --verify --verbose=2 "$dmg"
+fi
+if [[ "$notarize" == "1" ]]; then
+  echo "==> Notarizing the disk image"
+  notarize_file "$dmg"
+  xcrun stapler staple "$dmg"
+  xcrun stapler validate "$dmg"
+  assessment="$(spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" 2>&1)"
+  echo "    $assessment"
+  if ! grep -q "source=Notarized Developer ID" <<<"$assessment"; then
+    echo "Gatekeeper doesn't accept the disk image as notarized" >&2
+    exit 1
+  fi
+fi
+
+for file in "$dmg" "$zip"; do
+  (cd build && shasum -a 256 "$(basename "$file")" > "$(basename "$file").sha256")
+done
 
 if [[ "$notarize" == "1" ]]; then
   signed_as="Developer ID, notarized"
@@ -146,5 +189,6 @@ elif [[ -n "$team" ]]; then
 else
   signed_as="ad-hoc signed, not notarized"
 fi
-echo "==> Wrote $zip (arm64 only, $signed_as)"
+echo "==> Wrote $dmg and $zip (arm64 only, $signed_as)"
+echo "    $(cat "$dmg.sha256")"
 echo "    $(cat "$zip.sha256")"

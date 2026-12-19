@@ -15,6 +15,10 @@ Add a line under **Unreleased** in the same pull request as your change. Group l
 - New app icon: a lowercase "n" inside a time ring.
 - Releases are signed with a Developer ID and notarized by Apple, so the app opens without the "Open Anyway" step.
 
+### Added
+
+- A disk image (`.dmg`) download, and installing with Homebrew: `brew install --cask cihatyildiz/tap/nudgely`.
+
 ## [0.1.0] - 2026-12-18
 
 The first public release. Requires a Mac with Apple silicon (M1 or later) and macOS 14 or later; Intel Macs aren't supported.
