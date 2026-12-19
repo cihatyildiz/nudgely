@@ -33,7 +33,10 @@ final class AppModel {
     var reminders: [ReminderItem] = []
     var calendars: [CalendarInfo] = []
     var reminderLists: [CalendarInfo] = []
-    var now: Date = Date()
+    /// The current time. Real time in the app; tests pass a fixed date so they behave the same
+    /// at any hour, on any weekday.
+    @ObservationIgnored let clock: () -> Date
+    var now: Date
     var displayedMonth: Date
     var selectedDay: Date
     var detail: CalendarEvent?
@@ -77,19 +80,28 @@ final class AppModel {
     /// Detected links per event, rebuilt with the derived state, so rows don't re-scan notes on every redraw.
     @ObservationIgnored private var linkCache: [String: DetectedMeetingLinks] = [:]
 
-    private var clock: Timer?
+    private var tickTimer: Timer?
     private var reloadGeneration = 0
     private var loaded: [DateInterval] = []
     private var copiedTask: Task<Void, Never>?
 
-    init(service: (any CalendarService)? = nil, registerShortcuts: Bool = true, defaults: UserDefaults = .standard) {
+    init(
+        service: (any CalendarService)? = nil,
+        registerShortcuts: Bool = true,
+        defaults: UserDefaults = .standard,
+        clock: @escaping () -> Date = Date.init
+    ) {
         let resolved = service ?? Self.defaultService()
+        let start = clock()
+        self.clock = clock
+        self.now = start
         self.service = resolved
-        self.settings = SettingsStore(defaults: defaults)
+        let settings = SettingsStore(defaults: defaults)
+        self.settings = settings
         self.alerts = AlertController(defaults: defaults)
         self.quickAdd = QuickAddController()
         self.storage = defaults
-        let today = Calendar.current.startOfDay(for: Date())
+        let today = settings.makeCalendar().startOfDay(for: start)
         displayedMonth = today
         selectedDay = today
         alerts.model = self
@@ -603,7 +615,7 @@ final class AppModel {
     @discardableResult
     private func advanceClock() -> Bool {
         let previous = now
-        now = Date()
+        now = clock()
         guard !calendar.isDate(previous, inSameDayAs: now) else { return false }
         if calendar.isDate(selectedDay, inSameDayAs: previous) {
             selectedDay = calendar.startOfDay(for: now)
@@ -622,15 +634,15 @@ final class AppModel {
     }
 
     private func armClock() {
-        clock?.invalidate()
-        let fire = MenuBarClock.nextFire(after: Date(), calendar: calendar)
+        tickTimer?.invalidate()
+        let fire = MenuBarClock.nextFire(after: clock(), calendar: calendar)
         let timer = Timer(fire: fire, interval: 0, repeats: false) { [weak self] _ in
             Task { @MainActor in
                 self?.tick()
             }
         }
         RunLoop.main.add(timer, forMode: .common)
-        clock = timer
+        tickTimer = timer
     }
 
     private static func defaultService() -> any CalendarService {

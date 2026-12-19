@@ -112,7 +112,7 @@ struct AppActivityTests {
         let harness = Harness()
         await harness.model.reload()
         let calendar = harness.model.calendar
-        let day = try #require(calendar.date(byAdding: .day, value: 75, to: calendar.startOfDay(for: Date())))
+        let day = try #require(calendar.date(byAdding: .day, value: 75, to: calendar.startOfDay(for: harness.model.now)))
         let start = day.addingTimeInterval(10 * 3600)
         try harness.model.service.createEvent(NewEventDraft(
             title: "Summit",
@@ -140,7 +140,7 @@ struct AppActivityTests {
         let harness = Harness()
         await harness.model.reload()
         let before = harness.model.remainingText
-        let today = harness.model.calendar.startOfDay(for: Date())
+        let today = harness.model.calendar.startOfDay(for: harness.model.now)
         try harness.model.service.createEvent(NewEventDraft(
             title: "Holiday",
             start: today,
@@ -241,10 +241,6 @@ struct AppActivityTests {
 
         model.commandDetail = nil
         model.availabilityRange = .nextWeek
-        // The block goes in a working-hours gap today or tomorrow, measured from the real clock.
-        // Make every day a working day so the test passes at any hour and on any weekday
-        // (CI runs in UTC, where "Friday 23:47" has no time left and Saturday isn't a working day).
-        model.settings.workWeekdays = Set(1...7)
         await model.blockNextFocusTime()
         #expect(model.events.contains { $0.title == "Focus" })
         #expect(model.commandMessage?.hasPrefix("Focus blocked") == true)
@@ -339,7 +335,10 @@ struct AppActivityTests {
         await harness.model.reload()
         let model = harness.model
         model.settings.focusWritesToCalendar = true
-        guard case .plan = model.planFocus(.minutes(10)) else { return }
+        guard case .plan = model.planFocus(.minutes(10)) else {
+            Issue.record("Expected room for 10 minutes of focus at the fixed test time")
+            return
+        }
         model.startFocus(.minutes(10))
         let session = try #require(model.focus)
         #expect(session.eventID != nil)
@@ -347,7 +346,7 @@ struct AppActivityTests {
         #expect(model.events.contains { $0.title == "Focus" })
 
         // A second model on the same storage picks the session back up.
-        let again = AppModel(service: harness.model.service, registerShortcuts: false, defaults: harness.defaults)
+        let again = AppModel(service: harness.model.service, registerShortcuts: false, defaults: harness.defaults, clock: harness.model.clock)
         #expect(again.focus?.end == session.end)
 
         // Stopping within the first minute removes the calendar event again.
@@ -390,20 +389,63 @@ struct AppActivityTests {
     }
 }
 
+@Suite(.serialized)
+@MainActor
+struct WeekendFocusBlockTests {
+    @Test func thursdayEveningBlocksFridayMorning() async throws {
+        let harness = Harness(now: Harness.date(weekday: 5, hour: 20))
+        await harness.model.reload()
+        await harness.model.blockNextFocusTime()
+        let block = try #require(harness.model.events.first { $0.title == "Focus" })
+        #expect(Calendar.current.component(.weekday, from: block.start) == 6)
+        #expect(harness.model.commandMessage?.hasPrefix("Focus blocked") == true)
+    }
+
+    @Test(arguments: [
+        Harness.date(weekday: 6, hour: 23, minute: 47),   // Friday night: no time left, Saturday is off
+        Harness.date(weekday: 7, hour: 10),               // Saturday: today and tomorrow are off
+    ])
+    func noWorkingTimeLeftBeforeTheWeekendEnds(now: Date) async {
+        let harness = Harness(now: now)
+        await harness.model.reload()
+        await harness.model.blockNextFocusTime()
+        #expect(!harness.model.events.contains { $0.title == "Focus" })
+        #expect(harness.model.commandMessage == "No 30-minute gap today or tomorrow")
+    }
+
+    @Test func everyDayAsAWorkingDayAllowsAWeekendBlock() async {
+        let harness = Harness(now: Harness.date(weekday: 7, hour: 10))
+        await harness.model.reload()
+        harness.model.settings.workWeekdays = Set(1...7)
+        await harness.model.blockNextFocusTime()
+        #expect(harness.model.events.contains { $0.title == "Focus" })
+    }
+}
+
 @MainActor
 private struct Harness {
     let defaults: UserDefaults
     let model: AppModel
 
-    init(access: CalendarAccess = .fullAccess, stressCount: Int = 0) {
+    /// Tests run at a fixed local time so they give the same result at any hour, on any weekday,
+    /// in any time zone. The default is a Tuesday at 08:30, before the sample day's first meeting.
+    init(access: CalendarAccess = .fullAccess, stressCount: Int = 0, now: Date = Harness.date(weekday: 3, hour: 8, minute: 30)) {
         let name = "nudgely.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         self.defaults = defaults
         model = AppModel(
-            service: MockCalendarService(access: access, stressCount: stressCount),
+            service: MockCalendarService(now: now, access: access, stressCount: stressCount),
             registerShortcuts: false,
-            defaults: defaults
+            defaults: defaults,
+            clock: { now }
         )
+    }
+
+    /// A local date in a fixed mid-June week (no DST changes nearby), e.g. weekday 6 = Friday.
+    nonisolated static func date(weekday: Int, hour: Int, minute: Int = 0) -> Date {
+        // 14 June 2026 is a Sunday, so weekday 1...7 maps to 14...20 June.
+        let components = DateComponents(year: 2026, month: 6, day: 13 + weekday, hour: hour, minute: minute)
+        return Calendar.current.date(from: components)!
     }
 }

@@ -36,7 +36,7 @@ extension AppModel {
     func planFocus(_ request: FocusRequest) -> FocusPlanResult {
         FocusPlanner.plan(
             request,
-            now: Date(),
+            now: clock(),
             events: shownEvents,
             defaultMinutes: settings.focusMinutes,
             buffer: TimeInterval(settings.focusBufferMinutes * 60),
@@ -81,7 +81,7 @@ extension AppModel {
     @discardableResult
     func extendFocus(minutes: Int) -> String? {
         guard var session = focus else { return nil }
-        let now = Date()
+        let now = clock()
         let from = max(now, session.end)
         let wanted = from.addingTimeInterval(TimeInterval(minutes * 60))
         let result = planFocus(.until(wanted))
@@ -100,7 +100,7 @@ extension AppModel {
 
     func stopFocus() {
         guard let session = focus else { return }
-        closeFocusEvent(session, at: Date())
+        closeFocusEvent(session, at: clock())
         focus = nil
         focusTask?.cancel()
         persistFocus()
@@ -111,9 +111,9 @@ extension AppModel {
 
     /// A short break after a session. Breaks are never written to the calendar.
     func startBreak(minutes: Int = 5) {
-        if let session = focus { closeFocusEvent(session, at: Date()) }
+        if let session = focus { closeFocusEvent(session, at: clock()) }
         runShortcut(settings.focusOffShortcut)
-        let now = Date()
+        let now = clock()
         focus = FocusSession(kind: .rest, start: now, end: now.addingTimeInterval(TimeInterval(minutes * 60)))
         persistFocus()
         armFocusTimer()
@@ -124,7 +124,7 @@ extension AppModel {
     /// Time's up: ask what's next instead of forcing a break.
     func focusTimeUp() {
         guard var session = focus, session.isRunning else { return }
-        session.finishedAt = Date()
+        session.finishedAt = clock()
         focus = session
         persistFocus()
         if settings.nudgeSound { NSSound(named: "Glass")?.play() }
@@ -136,7 +136,7 @@ extension AppModel {
         guard let data = storage.data(forKey: Self.focusKey),
               let session = try? JSONDecoder().decode(FocusSession.self, from: data) else { return }
         // A session that ended long ago (Mac asleep, app quit) is just cleared.
-        if session.end.addingTimeInterval(30 * 60) < Date() {
+        if session.end.addingTimeInterval(30 * 60) < clock() {
             storage.removeObject(forKey: Self.focusKey)
             return
         }
