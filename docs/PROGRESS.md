@@ -86,7 +86,7 @@ MVP (spec F0–F10) is implemented and the Debug app builds.
 
 - `scripts/release.sh` signs with Developer ID when `DEVELOPMENT_TEAM` is set, checks the signature (team, hardened runtime, timestamp, no `get-task-allow`), and notarizes, staples and checks `spctl` when the `NOTARY_*` variables are set. `REQUIRE_NOTARIZATION=1` makes a missing piece fail instead of falling back to ad-hoc.
 - The Release workflow runs in a `release` environment limited to `v*` tags, loads the certificate into a temporary keychain and deletes it afterwards. Release notes and `docs/USER_GUIDE.md` drop the "Open Anyway" steps (kept for 0.1.0); `docs/RELEASE.md` explains the setup.
-- **Disk image and Homebrew:** `release.sh` also builds `Nudgely-<version>-apple-silicon.dmg` (app + Applications link), signed, notarized and stapled when signing is on. `scripts/homebrew-cask.sh` writes the cask; the workflow pushes it to `cihatyildiz/homebrew-tap` when `HOMEBREW_TAP_TOKEN` is set. The cask passes `brew style` and `brew audit --cask --strict` (Homebrew 7.0), and Homebrew 7 needs `brew trust` for third-party taps.
+- **Disk image:** `release.sh` also builds `Nudgely-<version>-apple-silicon.dmg` (app + Applications link), signed, notarized and stapled when signing is on. Homebrew is deferred; a cask needs its own tap until the project passes Homebrew's notability check, and Homebrew 7 makes users `brew trust` third-party taps.
 - Tested: the unsigned path still builds an arm64 zip and a DMG that mounts with the app and an Applications link; both guard checks fail with clear messages. Not tested yet: an actual signed and notarized build, which needs the owner's certificate and API key.
 
 ## In progress

@@ -120,16 +120,6 @@ jobs:
 
           **Disk image:** download **Nudgely-$VERSION-apple-silicon.dmg** below, open it, and drag **Nudgely** onto **Applications**.
 
-          **Homebrew:**
-
-          \`\`\`bash
-          brew tap cihatyildiz/tap
-          brew trust cihatyildiz/tap
-          brew install --cask nudgely
-          \`\`\`
-
-          (\`brew trust\` is needed on Homebrew 7 and later; skip it on older versions.)
-
           The app is signed with a Developer ID and notarized by Apple, so it opens like any other app. macOS asks once whether to open an app downloaded from the internet; click **Open**. A zip of the same app is attached too.
 
           The full guide is in [docs/USER_GUIDE.md](https://github.com/${GITHUB_REPOSITORY}/blob/$GITHUB_REF_NAME/docs/USER_GUIDE.md).
@@ -151,33 +141,6 @@ jobs:
             --title "Nudgely $VERSION" \
             --notes-file build/release-notes.md \
             --verify-tag
-
-      - name: Update the Homebrew cask
-        # Writes Casks/nudgely.rb in cihatyildiz/homebrew-tap. Skipped (with a warning) until
-        # the HOMEBREW_TAP_TOKEN secret exists; see docs/RELEASE.md, "Homebrew".
-        env:
-          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if [[ -z "$TAP_TOKEN" ]]; then
-            echo "::warning::HOMEBREW_TAP_TOKEN isn't set, so the Homebrew cask wasn't updated"
-            exit 0
-          fi
-          sha="$(cut -d' ' -f1 "build/Nudgely-$VERSION-apple-silicon.dmg.sha256")"
-          tap="$RUNNER_TEMP/homebrew-tap"
-          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/cihatyildiz/homebrew-tap.git" "$tap"
-          mkdir -p "$tap/Casks"
-          ./scripts/homebrew-cask.sh "$VERSION" "$sha" > "$tap/Casks/nudgely.rb"
-          cd "$tap"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/nudgely.rb
-          if git diff --cached --quiet; then
-            echo "The cask is already up to date"
-            exit 0
-          fi
-          git commit -m "nudgely $VERSION"
-          git push origin HEAD
 
       - name: Remove the signing keychain and notary key
         if: always()

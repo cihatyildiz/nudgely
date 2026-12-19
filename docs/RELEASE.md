@@ -1,6 +1,6 @@
 # Releasing Nudgely
 
-Releases are published on GitHub under **Releases**, each with a version tag (`v1.2.3`), notes from `CHANGELOG.md`, and the app as a disk image (`.dmg`) and a zip, each with a SHA-256 checksum. The Homebrew cask in `cihatyildiz/homebrew-tap` is updated in the same run.
+Releases are published on GitHub under **Releases**, each with a version tag (`v1.2.3`), notes from `CHANGELOG.md`, and the app as a disk image (`.dmg`) and a zip, each with a SHA-256 checksum.
 
 ## Versions
 
@@ -41,8 +41,7 @@ Release builds are **arm64 only** (`ARCHS: arm64` in the Release config of `proj
    - checks the tag matches `MARKETING_VERSION` and that `CHANGELOG.md` has a section for it,
    - runs `./scripts/test.sh`,
    - builds, signs and notarizes `Nudgely-<version>-apple-silicon.dmg` and `.zip` (with `.sha256` files) with `./scripts/release.sh`,
-   - publishes the GitHub Release with that version's changelog section and install steps,
-   - updates `Casks/nudgely.rb` in the Homebrew tap.
+   - publishes the GitHub Release with that version's changelog section and install steps.
 
    If it fails, nothing is published. Fix the problem in a pull request, then delete the tag (`git push origin :refs/tags/v0.2.0`, `git tag -d v0.2.0`) and tag again.
 
@@ -100,19 +99,3 @@ The workflow log shows Apple's notarization log. The usual causes are a missing 
 spctl --assess --type execute --verbose=2 /Applications/Nudgely.app   # source=Notarized Developer ID
 xcrun stapler validate /Applications/Nudgely.app
 ```
-
-## Homebrew
-
-Nudgely is installed with `brew install --cask nudgely` from its own tap, **`cihatyildiz/homebrew-tap`** (a public repository with `Casks/nudgely.rb`). `scripts/homebrew-cask.sh <version> <dmg sha256>` writes the cask; the Release workflow runs it and pushes the result to the tap.
-
-**Setup (once):**
-
-1. Create the public repository `cihatyildiz/homebrew-tap` with a README.
-2. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with access to **only** `cihatyildiz/homebrew-tap`, permission **Contents: Read and write**, and an expiry date.
-3. Add it to the `release` environment: `gh secret set HOMEBREW_TAP_TOKEN --env release`.
-
-Until the token exists, the workflow publishes the release and skips the cask with a warning. When the token expires, make a new one and update the secret.
-
-**The main Homebrew repository** (`brew install --cask nudgely` without a tap) only accepts apps that are notarized and pass Homebrew's notability check (GitHub stars, forks and watchers). Once Nudgely qualifies, submit the same cask to `Homebrew/homebrew-cask` following [Adding Software to Homebrew](https://docs.brew.sh/Adding-Software-to-Homebrew); its autobump then keeps it current.
-
-To check the cask locally: copy it into a scratch tap (`brew tap-new --no-git you/test`), `brew trust you/test`, then `brew style` and `brew audit --cask --strict` it.

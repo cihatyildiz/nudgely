@@ -28,7 +28,6 @@ xcodegen generate              # after adding/removing files or editing project.
 ./scripts/test.sh              # Core tests (swift test), then app tests (xcodebuild test) — run before calling anything done
 ./scripts/build.sh             # Debug build only
 ./scripts/release.sh           # build/Nudgely-<version>-apple-silicon.dmg and .zip + .sha256 (arm64 only; ad-hoc signed unless signing variables are set, see docs/RELEASE.md)
-./scripts/homebrew-cask.sh 1.2.3 <dmg sha256>  # print the Homebrew cask for a release
 ./scripts/version.sh           # print the version (MARKETING_VERSION in project.yml, the only place it's set)
 ./scripts/bump-version.sh minor  # next version + date the CHANGELOG section (major|minor|patch|X.Y.Z)
 open Nudgely.xcodeproj         # work in Xcode

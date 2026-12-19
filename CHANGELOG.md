@@ -17,7 +17,7 @@ Add a line under **Unreleased** in the same pull request as your change. Group l
 
 ### Added
 
-- A disk image (`.dmg`) download, and installing with Homebrew: `brew install --cask cihatyildiz/tap/nudgely`.
+- A disk image (`.dmg`) download: open it and drag Nudgely onto Applications.
 
 ## [0.1.0] - 2026-12-18
 

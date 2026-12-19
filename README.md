@@ -6,11 +6,7 @@
 
 Native macOS menu bar calendar. It reads the calendars already on this Mac through EventKit. There is no account and no network. The product spec is `docs/PRODUCT_SPEC.md`.
 
-**[Download the latest release](https://github.com/cihatyildiz/nudgely/releases/latest)** (disk image) for Macs with Apple silicon (M1 or later), macOS 14 or later, or install it with Homebrew:
-
-```bash
-brew tap cihatyildiz/tap && brew trust cihatyildiz/tap && brew install --cask nudgely
-```
+**[Download the latest release](https://github.com/cihatyildiz/nudgely/releases/latest)** (disk image) for Macs with Apple silicon (M1 or later), macOS 14 or later.
 
 **Just using the app?** Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md): installing, permissions, adding Google or Outlook, and everyday use. This README is for building it from source.
 
