@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Nudgely app icon, simplified for 16 and 32 px: bolder strokes, no shadow. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2F3A"/>
+      <stop offset="1" stop-color="#15171D"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#tile)"/>
+  <circle cx="512" cy="512" r="290" fill="none" stroke="#454B5C" stroke-width="96"/>
+  <path d="M512 222 A290 290 0 1 1 260.9 657" fill="none" stroke="#FF9A5A" stroke-width="96" stroke-linecap="round"/>
+  <path d="M410 650 V480 a102 102 0 0 1 204 0 V650" fill="none" stroke="#FFFFFF" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

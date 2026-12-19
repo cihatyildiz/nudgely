@@ -1,4 +1,8 @@
-# Nudgely
+<p align="center">
+  <img src="docs/brand/nudgely-icon-1024.png" alt="Nudgely app icon: a white lowercase n inside an orange time ring on a dark tile" width="128">
+</p>
+
+<h1 align="center">Nudgely</h1>
 
 Native macOS menu bar calendar. It reads the calendars already on this Mac through EventKit. There is no account and no network. The product spec is `docs/PRODUCT_SPEC.md`.
 

@@ -10,6 +10,10 @@ Add a line under **Unreleased** in the same pull request as your change. Group l
 
 ## [Unreleased]
 
+### Changed
+
+- New app icon: a lowercase "n" inside a time ring.
+
 ## [0.1.0] - 2026-12-18
 
 The first public release. Requires a Mac with Apple silicon (M1 or later) and macOS 14 or later; Intel Macs aren't supported.
