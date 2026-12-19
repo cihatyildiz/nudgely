@@ -8,14 +8,15 @@ You need macOS 14 (Sonoma) or later.
 
 ## 1. Install it
 
-1. Download the latest `Nudgely-<version>-apple-silicon.zip` from the [Releases page](https://github.com/cihatyildiz/nudgely/releases/latest) and unzip it. Nudgely needs a Mac with **Apple silicon** (M1 or later) and macOS 14 or later; it doesn't run on Intel Macs.
-2. Drag **Nudgely** into your **Applications** folder.
-3. Open it. This build isn't signed by Apple yet, so the first time macOS stops it with a warning that it can't check the app. To get past that once:
+Nudgely needs a Mac with **Apple silicon** (M1 or later) and macOS 14 or later; it doesn't run on Intel Macs.
+
+1. Download the latest `Nudgely-<version>-apple-silicon.dmg` from the [Releases page](https://github.com/cihatyildiz/nudgely/releases/latest) and open it.
+2. Drag **Nudgely** onto the **Applications** folder in the window that opens, then eject the disk image.
+3. Open it. Nudgely is signed and notarized by Apple, so macOS only asks once whether you want to open an app downloaded from the internet. Click **Open**.
+
+**Version 0.1.0 only** wasn't notarized, so macOS stops it the first time with a warning that it can't check the app. To get past that once:
    - **macOS 15 or later:** close the warning, open **System Settings → Privacy & Security**, scroll down to the message about Nudgely, and click **Open Anyway**. Then confirm with your password or Touch ID.
    - **macOS 14:** right-click (or Control-click) Nudgely in Applications, choose **Open**, then **Open** again.
-   - **Or, in Terminal:** `xattr -dr com.apple.quarantine /Applications/Nudgely.app`, then open it normally.
-
-After that it opens like any other app.
 
 Nudgely has no Dock icon. Look for a small calendar page showing today's date in the menu bar, near the clock.
 

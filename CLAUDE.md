@@ -11,7 +11,7 @@ This is the **main guide** for anyone working on the code, people or AI agents (
 | `docs/PRODUCT_SPEC.md` | **Source of truth for behaviour.** Features F0–F17, each with "done when" criteria, plus what's out of scope |
 | `docs/PROGRESS.md` | What's done, known issues, manual test steps. Update it after each piece of work |
 | `docs/ADHD_FEATURES.md` | Tier 1 (built) and Tier 2/3 ideas for ADHD-friendly features |
-| `docs/RELEASE.md` | Versioning and how to publish a GitHub Release (tag → workflow), plus Developer ID signing and notarization (manual) |
+| `docs/RELEASE.md` | Versioning, how to publish a GitHub Release (tag → workflow), and Developer ID signing and notarization (secrets in the `release` environment) |
 | `CHANGELOG.md` | What changed in each version. Add a line under **Unreleased** with every user-visible change |
 | `docs/USER_GUIDE.md` | For people using the app: install, permissions, everyday use. Update it when user-facing behaviour changes |
 | `CONTRIBUTING.md` | For outside contributors: setup, rules, tests, pull requests. Keep it in step with this file |
@@ -27,7 +27,7 @@ brew install xcodegen          # once
 xcodegen generate              # after adding/removing files or editing project.yml
 ./scripts/test.sh              # Core tests (swift test), then app tests (xcodebuild test) — run before calling anything done
 ./scripts/build.sh             # Debug build only
-./scripts/release.sh           # Release zip build/Nudgely-<version>-apple-silicon.zip + .sha256 (arm64 only, unsigned; see docs/RELEASE.md)
+./scripts/release.sh           # build/Nudgely-<version>-apple-silicon.dmg and .zip + .sha256 (arm64 only; ad-hoc signed unless signing variables are set, see docs/RELEASE.md)
 ./scripts/version.sh           # print the version (MARKETING_VERSION in project.yml, the only place it's set)
 ./scripts/bump-version.sh minor  # next version + date the CHANGELOG section (major|minor|patch|X.Y.Z)
 open Nudgely.xcodeproj         # work in Xcode
