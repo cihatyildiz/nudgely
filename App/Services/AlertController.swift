@@ -156,7 +156,7 @@ final class AlertController {
         handled.record(nudge.key, eventEnd: event.end)
         persist()
         if model.settings.nudgeSound { NSSound(named: "Tink")?.play() }
-        let minutes = max(1, Int((event.start.timeIntervalSince(Date()) / 60).rounded()))
+        let minutes = max(1, Int((event.start.timeIntervalSince(model.clock()) / 60).rounded()))
         let focusing = model.focus?.kind == .focus && model.focus?.isRunning == true
         let hint: String
         switch nudge.kind {
@@ -208,7 +208,7 @@ final class AlertController {
     /// Shows a made-up alert from Settings, so people can see each one without waiting for a meeting.
     /// Samples never touch the calendar, the handled log or a real focus session.
     func showSample(_ sample: Sample) {
-        let start = Date().addingTimeInterval(60)
+        let start = (model?.clock() ?? Date()).addingTimeInterval(60)
         let event = CalendarEvent(
             id: "sample-\(UUID().uuidString)",
             eventIdentifier: "sample",
@@ -314,7 +314,7 @@ final class AlertController {
 
     private func snooze(_ eventID: String, minutes: Int) {
         handled.forget(eventID)
-        snoozes[eventID] = Date().addingTimeInterval(TimeInterval(minutes * 60))
+        snoozes[eventID] = (model?.clock() ?? Date()).addingTimeInterval(TimeInterval(minutes * 60))
         persist()
         close(eventID)
         reschedule()

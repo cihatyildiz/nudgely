@@ -74,6 +74,14 @@ MVP (spec F0–F10) is implemented and the Debug app builds.
 - **`.github/workflows/release.yml`:** pushing a `v*.*.*` tag checks the tag matches the version and the changelog, runs the tests, builds the zip and publishes a GitHub Release with notes and install steps. The notes step was run locally; the full workflow first runs on the first tag.
 - Docs: `docs/RELEASE.md` (release steps), `docs/USER_GUIDE.md` and `README.md` point to Releases, `CONTRIBUTING.md` and the PR template ask for a changelog line.
 
+### Test clock (18 Dec, issue #3)
+
+- `AppModel(clock:)` takes the current time as a closure, defaulting to the real time. `now`, the minute timer, focus sessions, nudge countdowns, snoozes and sample alerts read it; the start-of-day in `init` uses the settings calendar instead of `Calendar.current`.
+- App tests run at a fixed local time (a Tuesday in mid-June, 08:30) through `Harness(now:)`, so they no longer depend on when CI runs. The "every day is a working day" workaround is gone.
+- New `WeekendFocusBlockTests`: Thursday evening blocks Friday morning; Friday night and Saturday find no gap; a seven-day work week allows a Saturday block.
+- 24 app tests pass, also with `TEST_RUNNER_TZ` set to Pacific/Kiritimati (UTC+14) and America/Adak (UTC−10).
+- Still on the real clock: SwiftUI views that show live countdowns (`TimelineView`, the alert's `shownAt`) and `EventKitCalendarService`/`EventMapper`, which only run against real calendars.
+
 ## In progress
 
 Nothing in code. Creating, deleting, and completing items in the real Calendar and Reminders apps is still a manual pass.
