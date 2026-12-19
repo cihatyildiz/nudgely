@@ -2,7 +2,43 @@
 
 Native macOS menu bar calendar. It reads the calendars already on this Mac through EventKit. There is no account and no network. The product spec is `docs/PRODUCT_SPEC.md`.
 
+**[Download the latest release](https://github.com/cihatyildiz/nudgely/releases/latest)** for Macs with Apple silicon (M1 or later), macOS 14 or later.
+
 **Just using the app?** Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md): installing, permissions, adding Google or Outlook, and everyday use. This README is for building it from source.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/popover-dark.png">
+  <img src="docs/images/popover-light.png" alt="The Nudgely popover: today's date, a Next up card with a Join button, a week strip and today's agenda with free gaps and Focus buttons" width="360">
+</picture>
+</p>
+
+### A quick look
+
+**The command bar** (Option-Space) turns plain text into an event, and shows what it understood before you press Return:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/commandbar-dark.png">
+  <img src="docs/images/commandbar-light.png" alt="The command bar with 'Lunch with Sam tomorrow 12:30 @Cafe /personal' typed, showing title, date, time, length, place and calendar chips" width="620">
+</picture>
+
+**Search** finds events across a year either side of today:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.png">
+  <img src="docs/images/search-light.png" alt="The command bar searching for 'planning', showing today's Planning meeting in 38 minutes" width="620">
+</picture>
+
+**Settings** look and work like System Settings. Here's Focus & Flow:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <img src="docs/images/settings-light.png" alt="Settings open on Focus & Flow: default length, ending before meetings, calendar and Shortcuts options, and sample buttons" width="760">
+</picture>
+
+Everything else, from meeting alerts and wrap-up nudges to focus sessions and the calm Now / Next view, is in the [user guide](docs/USER_GUIDE.md).
+
+<sub>Screenshots use the built-in sample calendar (`--mock`), in your light or dark appearance.</sub>
 
 ## Prerequisites
 
