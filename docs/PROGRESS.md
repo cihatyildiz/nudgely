@@ -91,7 +91,8 @@ MVP (spec F0–F10) is implemented and the Debug app builds.
 
 ### Release 0.1.1 (18 Dec)
 
-- Version bumped to 0.1.1 (`bump-version.sh patch`). The six signing secrets are set in the `release` environment. The `v0.1.1` tag run is the first real signed, notarized build; verify the DMG and app with `spctl` after it finishes.
+- Version bumped to 0.1.1 (`bump-version.sh patch`). The six signing secrets are set in the `release` environment. The `v0.1.1` tag run was the first real signed, notarized build and it succeeded.
+- **Verified from the published assets:** checksums match; `spctl` accepts the DMG and the app ("Notarized Developer ID"); both are stapled; the app is hardened-runtime, timestamped, arm64 only, version 0.1.1. Not yet checked: opening the download on a clean Mac in a browser (issue #4's "Done when").
 
 ## In progress
 
@@ -103,7 +104,7 @@ Use the relaunched app against this Mac’s calendars. Confirm grant access, Qui
 
 ## Known issues
 
-- Debug builds and local Release builds are ad-hoc signed (`CODE_SIGN_IDENTITY = -`). Published releases are signed and notarized by the Release workflow once the signing secrets are set (issue #4); 0.1.0 is not.
+- Debug builds and local Release builds are ad-hoc signed (`CODE_SIGN_IDENTITY = -`). Published releases are signed and notarized by the Release workflow (since 0.1.1, issue #4); 0.1.0 is not.
 - `xcodebuild` prints a CoreDevice plug-in fault and “CoreSimulator is out of date” on this machine. The macOS target still builds.
 - Default Quick add shortcut is Option-Space. The App Sandbox on this macOS can ignore Option unless Command or Control is also held. The footer button still opens the panel. Change the shortcut in Settings if the global key does nothing.
 - In a menu bar popover, SwiftUI does not publish a button’s accessibility title. Controls set `accessibilityIdentifier` to the same words as the label. VoiceOver was not run.
