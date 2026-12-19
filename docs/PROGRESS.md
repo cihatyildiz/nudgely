@@ -89,6 +89,10 @@ MVP (spec F0–F10) is implemented and the Debug app builds.
 - **Disk image:** `release.sh` also builds `Nudgely-<version>-apple-silicon.dmg` (app + Applications link), signed, notarized and stapled when signing is on. Homebrew is deferred; a cask needs its own tap until the project passes Homebrew's notability check, and Homebrew 7 makes users `brew trust` third-party taps.
 - Tested: the unsigned path still builds an arm64 zip and a DMG that mounts with the app and an Applications link; both guard checks fail with clear messages. Not tested yet: an actual signed and notarized build, which needs the owner's certificate and API key.
 
+### Release 0.1.1 (18 Dec)
+
+- Version bumped to 0.1.1 (`bump-version.sh patch`). The six signing secrets are set in the `release` environment. The `v0.1.1` tag run is the first real signed, notarized build; verify the DMG and app with `spctl` after it finishes.
+
 ## In progress
 
 Nothing in code. Creating, deleting, and completing items in the real Calendar and Reminders apps is still a manual pass.

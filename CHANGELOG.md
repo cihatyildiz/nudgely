@@ -10,6 +10,8 @@ Add a line under **Unreleased** in the same pull request as your change. Group l
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
 ### Changed
 
 - New app icon: a lowercase "n" inside a time ring.
