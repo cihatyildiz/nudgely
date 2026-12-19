@@ -8,7 +8,7 @@ MVP (spec F0–F10) is implemented and the Debug app builds.
 - EventKit service: one shared store, full calendar and reminders access, create/delete/complete, occurrence ids, hidden calendars filtered in the app layer.
 - Menu bar popover: onboarding, empty calendars, month grid, 14-day agenda, event detail, reminders with undo, availability, block time, quick add panel, meeting alert panel.
 - Settings: launch at login, menu bar format, week start, 12/24 h, calendars, alerts, working hours, shortcuts, reminders, about 0.1.0.
-- Original 1024 px app icon (three bars on a dark tile). Menu bar glyph stays `calendar.badge.clock`.
+- App icon: a white lowercase "n" inside an orange time ring on a dark tile (issue #12). Sources and colours in `docs/brand/`; 16 and 32 px use a bolder small version. The menu bar glyph is unchanged (date page and time disc in `MenuBarIcon`).
 - `scripts/release.sh` zips a Release build. Notarization is documented in `docs/RELEASE.md` and is not run from here.
 
 ### Review fixes (18 Dec)

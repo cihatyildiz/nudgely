@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22252E"/><stop offset="1" stop-color="#121318"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#FF7A59"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g transform="translate(110 150) scale(0.33)">
+    <circle cx="512" cy="512" r="270" fill="none" stroke="#3A3F4D" stroke-width="56"/>
+    <path d="M512 242 A270 270 0 1 1 278.2 647" fill="none" stroke="url(#arc)" stroke-width="56" stroke-linecap="round"/>
+    <path d="M422 640 V470 a90 90 0 0 1 180 0 V640" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="470" y="300" font-family="Helvetica Neue" font-weight="bold" font-size="112" fill="#FFFFFF" letter-spacing="-2">Nudgely</text>
+  <text x="474" y="372" font-family="Helvetica Neue" font-size="38" fill="#C9CCD6">A calm menu bar calendar for macOS</text>
+  <text x="474" y="430" font-family="Helvetica Neue" font-size="28" fill="#8B90A0">Next meeting at a glance · gentle nudges · focus time</text>
+  <text x="474" y="488" font-family="Helvetica Neue" font-size="24" fill="#FF9A5A">Free and open source · no account · no network</text>
+</svg>
