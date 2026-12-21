@@ -10,6 +10,10 @@ Add a line under **Unreleased** in the same pull request as your change. Group l
 
 ## [Unreleased]
 
+### Fixed
+
+- Alert, reminder, event and settings buttons now expose accessibility names and identifiers. Workday controls announce the full weekday instead of just the first letter.
+
 ## [0.1.1] - 2026-12-18
 
 ### Changed

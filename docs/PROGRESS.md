@@ -2,6 +2,8 @@
 
 ## Done
 
+- Accessibility (#9). Added names and identifiers to the remaining alert, event, reminder and settings buttons. Check with VoiceOver that the workday buttons announce the full weekday, that Pin changes to Unpin, and that Snooze announces the duration.
+
 MVP (spec F0–F10) is implemented and the Debug app builds.
 
 - NudgelyCore: agenda, month grid, countdown, menu bar text, meeting-link detection, alert scheduling, quick add, availability, day health. `./scripts/test.sh` runs these tests, then the app suite in `Tests/NudgelyTests` against `MockCalendarService` (access, hidden calendars, quick add, block time, reminder undo, settings). Product → Test runs the app suite.

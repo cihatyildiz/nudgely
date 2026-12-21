@@ -79,17 +79,23 @@ struct EventRow: View {
         .contextMenu {
             if links.primary != nil {
                 Button("Join") { model.join(event) }
+                    .axName("Join meeting \(event.title)")
                 Button("Copy meeting link") { copyLink() }
+                    .axName("Copy meeting link for \(event.title)")
             }
             Button("Open in Calendar") { model.service.openInCalendarApp(eventIdentifier: event.eventIdentifier) }
+                .axName("Open \(event.title) in Calendar")
             if model.canModify(event) {
                 Divider()
                 Button("Delete…", role: .destructive) { confirmDelete = true }
+                    .axName("Delete \(event.title)…")
             }
         }
         .confirmationDialog("Delete “\(event.title)”?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { Task { await model.delete(event) } }
+                .axName("Confirm deletion of \(event.title)")
             Button("Cancel", role: .cancel) {}
+                .axName("Cancel deletion of \(event.title)")
         }
     }
 

@@ -22,6 +22,7 @@ struct AlertSettingsTab: View {
                     .disabled(!settings.alertsEnabled)
                 LabeledContent {
                     Button("Show a sample alert") { model.alerts.showSample(.meeting) }
+                        .axName("Show a sample meeting alert")
                 } label: {
                     Text("See what it looks like")
                         .foregroundStyle(.secondary)
@@ -94,7 +95,7 @@ struct AvailabilitySettingsTab: View {
                 LabeledContent("Work days") {
                     HStack(spacing: 4) {
                         ForEach(orderedWeekdays, id: \.self) { day in
-                            DayChip(letter: letter(day), isOn: weekday(day))
+                            DayChip(day: day, calendar: model.calendar, isOn: weekday(day))
                         }
                     }
                 }
@@ -138,10 +139,6 @@ struct AvailabilitySettingsTab: View {
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }
     }
 
-    private func letter(_ day: Int) -> String {
-        model.calendar.veryShortStandaloneWeekdaySymbols[day - 1]
-    }
-
     private func clock(_ minutes: Int) -> String {
         let start = model.calendar.startOfDay(for: model.now)
         return model.clockString(start.addingTimeInterval(TimeInterval(minutes * 60)))
@@ -159,9 +156,13 @@ struct AvailabilitySettingsTab: View {
 }
 
 /// A round day letter you click to include or leave out.
-private struct DayChip: View {
-    var letter: String
+struct DayChip: View {
+    let day: Int
+    let calendar: Calendar
     @Binding var isOn: Bool
+
+    var letter: String { calendar.veryShortStandaloneWeekdaySymbols[day - 1] }
+    var accessibilityName: String { "Work on \(calendar.standaloneWeekdaySymbols[day - 1])" }
 
     var body: some View {
         Button {
@@ -174,7 +175,7 @@ private struct DayChip: View {
                 .foregroundStyle(isOn ? .white : .secondary)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(letter)
+        .axName(accessibilityName)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

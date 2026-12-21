@@ -49,11 +49,14 @@ struct ReminderRow: View {
             Button("Focus on this now") {
                 model.statusMessage = model.startFocus(.standard, title: reminder.title)
             }
+            .axName("Focus on \(reminder.title) now")
             Button(model.settings.pinnedReminderID == reminder.id ? "Unpin as today's one thing" : "Pin as today's one thing") {
                 model.settings.pinnedReminderID = model.settings.pinnedReminderID == reminder.id ? nil : reminder.id
             }
+            .axName(model.settings.pinnedReminderID == reminder.id ? "Unpin \(reminder.title)" : "Pin \(reminder.title) for today")
             Divider()
             Button("Block time for this…") { model.beginBlock(reminder: reminder) }
+                .axName("Block time for \(reminder.title)…")
         }
     }
 
