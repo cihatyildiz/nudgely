@@ -6,6 +6,16 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct AppActivityTests {
+    @Test func workdayButtonsDistinguishWeekdaysWithTheSameLetter() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        let tuesday = DayChip(day: 3, calendar: calendar, isOn: .constant(true))
+        let thursday = DayChip(day: 5, calendar: calendar, isOn: .constant(false))
+        #expect(tuesday.letter == thursday.letter)
+        #expect(tuesday.accessibilityName == "Work on Tuesday")
+        #expect(thursday.accessibilityName == "Work on Thursday")
+    }
+
     @Test func deniedAccessStaysOnTheEmptyStateUntilGranted() async {
         let harness = Harness(access: .denied)
         await harness.model.reload()

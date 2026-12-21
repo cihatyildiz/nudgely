@@ -140,7 +140,9 @@ struct EventDetailView: View {
                     back()
                 }
             }
+            .axName("Confirm deleting \(event.title)")
             Button("Cancel", role: .cancel) {}
+                .axName("Keep \(event.title)")
         }
     }
 
@@ -220,6 +222,7 @@ private struct TravelTimePicker: View {
                         Text(label(minutes))
                     }
                 }
+                .axName("Travel time: \(label(minutes))")
             }
         } label: {
             Label(current == 0 ? "Add travel time" : "Travel \(current) min · leave by \(model.clockString(event.start.addingTimeInterval(TimeInterval(-current * 60))))",

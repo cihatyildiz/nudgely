@@ -66,7 +66,7 @@ struct ReminderSettingsTab: View {
                 if model.reminderAccess != .fullAccess && settings.remindersEnabled {
                     LabeledContent {
                         Button("Open Privacy Settings") { SystemLinks.calendarsPrivacy() }
-                            .accessibilityLabel("Open privacy settings")
+                            .axName("Open privacy settings")
                     } label: {
                         Text("Nudgely needs access to Reminders.")
                             .foregroundStyle(.secondary)

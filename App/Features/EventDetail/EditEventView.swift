@@ -103,8 +103,11 @@ struct EditEventView: View {
         }
         .confirmationDialog("This is a repeating event.", isPresented: $askSpan, titleVisibility: .visible) {
             Button("Change only this event") { save(futureEvents: false) }
+                .axName("Save changes to this event only")
             Button("Change this and future events") { save(futureEvents: true) }
+                .axName("Save changes to this and future events")
             Button("Cancel", role: .cancel) {}
+                .axName("Cancel changes to recurring event")
         }
     }
 

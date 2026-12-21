@@ -26,8 +26,11 @@ struct FocusSettingsTab: View {
             Section("Try them") {
                 HStack(spacing: 8) {
                     Button("Sample nudge") { model.alerts.showSample(.nudge) }
+                        .axName("Show a sample focus nudge")
                     Button("Sample “time's up”") { model.alerts.showSample(.focusEnd) }
+                        .axName("Show a sample time’s up alert")
                     Button("Sample full-screen alert") { model.alerts.showSample(.fullScreen) }
+                        .axName("Show a sample full-screen alert")
                 }
                 .controlSize(.small)
             }

@@ -128,10 +128,13 @@ struct FullScreenAlertView: View {
                             .axName("Join \(event.title)")
                     }
                     Button("Snooze 1 min") { onSnooze(1) }
+                        .axName("Snooze alert for 1 minute")
                         .keyboardShortcut("1", modifiers: [])
                     Button("Snooze 5 min") { onSnooze(5) }
+                        .axName("Snooze alert for 5 minutes")
                         .keyboardShortcut("5", modifiers: [])
                     Button("Dismiss", action: onDismiss)
+                        .axName("Dismiss full-screen alert")
                         .keyboardShortcut(.cancelAction)
                 }
                 .controlSize(.large)

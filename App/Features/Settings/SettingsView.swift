@@ -40,6 +40,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Search settings")
                 if !search.isEmpty {
                     Button("Clear search", systemImage: "xmark.circle.fill") { search = "" }
+                        .axName("Clear settings search")
                         .labelStyle(.iconOnly)
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
@@ -155,7 +156,7 @@ struct GeneralSettingsTab: View {
                 if SMAppService.mainApp.status == .requiresApproval || loginMessage != nil {
                     LabeledContent {
                         Button("Open Login Items") { SystemLinks.loginItems() }
-                            .accessibilityLabel("Open Login Items settings")
+                            .axName("Open Login Items settings")
                     } label: {
                         Text(loginMessage ?? "macOS is waiting for you to allow Nudgely in Login Items.")
                             .font(.caption)
@@ -206,6 +207,7 @@ struct CalendarSettingsTab: View {
                 Section {
                     LabeledContent {
                         Button("Internet Accounts…") { SystemLinks.internetAccounts() }
+                            .axName("Add a calendar account in Internet Accounts")
                     } label: {
                         Text("No calendars yet. Add Google, Outlook or iCloud in System Settings → Internet Accounts.")
                             .foregroundStyle(.secondary)
@@ -230,6 +232,7 @@ struct CalendarSettingsTab: View {
             Section {
                 LabeledContent {
                     Button("Internet Accounts…") { SystemLinks.internetAccounts() }
+                        .axName("Manage Internet Accounts")
                 } label: {
                     Text("Missing a calendar? Accounts come from macOS.")
                         .foregroundStyle(.secondary)

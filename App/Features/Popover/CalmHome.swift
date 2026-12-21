@@ -143,6 +143,7 @@ private struct OneThing: View {
                         model.settings.pinnedReminderID = nil
                     }
                 }
+                .axName("Complete \(reminder.title)")
                 .labelStyle(.iconOnly)
                 .buttonStyle(.plain)
                 Text(reminder.title).lineLimit(2)
@@ -174,6 +175,7 @@ private struct OneThing: View {
             Menu {
                 ForEach(open.prefix(12)) { reminder in
                     Button(reminder.title) { model.settings.pinnedReminderID = reminder.id }
+                        .axName("Pin \(reminder.title) for today")
                 }
             } label: {
                 Label("Pick one thing for today", systemImage: "pin")
